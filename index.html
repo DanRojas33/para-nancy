@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Nancy</title>
+<meta name="claude:search" content="Una sorpresa de cumpleaños romántica e interactiva. Empieza con una lluvia de letras rosadas estilo Matrix con cuenta regresiva, sigue con un cielo estrellado, una tarjeta que se abre con mensajes y fotos, con música de fondo, un corazón formado por fotos y termina con un vale de regalo con flores y mariposas volando. Al tocar el corazón de fotos se abre una galería. Parecida a las tarjetas de cumpleaños con QR que circulan en redes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0910;--pink:#ff4fa3;--soft:#ffd3e8;--ink:#fff;--paper:#fffaf5;--dark:#3a2230}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Quicksand,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scene{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center}
+.scene.on{display:flex}
+.script{font-family:"Great Vibes",cursive;font-weight:400}
+button{font:700 16px Quicksand,sans-serif;color:#fff;background:var(--pink);border:0;border-radius:999px;padding:13px 26px;min-height:46px;cursor:pointer;box-shadow:0 0 24px #ff4fa366}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.fade{animation:fade 1s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<audio id="song" src="cancion.mp3" preload="auto" loop></audio>
+<button id="mute" aria-label="Silenciar música" style="position:fixed;top:12px;right:12px;z-index:9;display:none;width:46px;padding:0;background:#ff4fa344;box-shadow:none">♪</button>
+<canvas id="sky"></canvas>
+<canvas id="rain"></canvas>
+<style>
+#flies{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+.bf{position:absolute;left:0;top:0;width:var(--s);height:var(--s);will-change:transform;filter:drop-shadow(0 0 8px var(--c))}
+.bf svg{width:100%;height:100%;overflow:visible}
+.bf .w{transform-origin:50% 50%;animation:flap .32s ease-in-out infinite alternate}
+@keyframes flap{to{transform:scaleX(.25)}}
+</style>
+<div id="flies" aria-hidden="true"></div>
+
+<style>
+#s0 h1{font-size:clamp(46px,13vw,84px);line-height:1;margin:0 0 6px;color:var(--soft);text-shadow:0 0 20px var(--pink)}
+#s0 p{margin:0 0 28px;color:#ffd3e8cc}
+.giftb{background:none;box-shadow:none;padding:0;border-radius:20px;margin-bottom:10px}.gift{display:block;width:min(300px,72vw);height:auto;animation:beat 1.4s ease-in-out infinite;cursor:pointer}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}30%{transform:scale(1)}45%{transform:scale(1.07)}}
+</style>
+<section class="scene on" id="s0">
+  <button class="giftb" id="giftBtn" aria-label="Abrir mi regalo"><img class="gift" src="f/qr.png" alt="Corazón con código QR y moño rojo"></button>
+  <h1 class="script">Para Nancy</h1>
+  <p>Toca el corazón o el botón, y sube el volumen</p>
+  <button id="startBtn">Abrir mi regalo</button>
+</section>
+
+<style>
+#s2 .bday{font-size:clamp(48px,14vw,96px);line-height:1.05;margin:16px 0 4px;color:var(--soft);text-shadow:0 0 24px var(--pink)}
+#s2 .sub{margin:0 0 26px;color:#ffd3e8cc}
+.cake{width:150px}
+.flame{transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{to{transform:scaleY(.82) skewX(4deg)}}
+.card{width:min(300px,74vw);aspect-ratio:3/4;background:var(--paper);border-radius:10px;box-shadow:0 0 40px #ff4fa355;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .9s;transform-origin:left center}
+.card.open{transform:perspective(900px) rotateY(-100deg);opacity:0}
+.card svg{width:78%}
+.hint{margin-top:16px;color:#ffd3e8cc;font-size:15px}
+</style>
+<section class="scene" id="s2">
+  <div id="cakeWrap" class="fade">
+    <svg class="cake" viewBox="0 0 120 110" aria-hidden="true">
+      <g fill="#ffcf5c"><path class="flame" d="M40 14c-4 6-4 10 0 12 4-2 4-6 0-12z"/><path class="flame" d="M60 8c-4 6-4 10 0 12 4-2 4-6 0-12z"/><path class="flame" d="M80 14c-4 6-4 10 0 12 4-2 4-6 0-12z"/></g>
+      <g fill="#fff"><rect x="38" y="26" width="4" height="18" rx="2"/><rect x="58" y="20" width="4" height="24" rx="2"/><rect x="78" y="26" width="4" height="18" rx="2"/></g>
+      <rect x="22" y="44" width="76" height="26" rx="8" fill="#ffd3e8"/>
+      <path d="M22 54q9 8 19 0t19 0 19 0 19 0" fill="none" stroke="#ff4fa3" stroke-width="4"/>
+      <rect x="12" y="70" width="96" height="30" rx="9" fill="#fff"/>
+      <path d="M12 80q12 9 24 0t24 0 24 0 24 0" fill="none" stroke="#ff9ec8" stroke-width="4"/>
+    </svg>
+    <div class="bday script">Feliz cumpleaños</div>
+    <p class="sub">Hoy el cielo brilla un poquito más, porque es tu día</p>
+  </div>
+  <div id="cardWrap" style="display:none" class="fade">
+    <div class="card" id="card" role="button" tabindex="0" aria-label="Abrir la tarjeta">
+      <svg viewBox="0 0 200 170" aria-hidden="true">
+        <path d="M100 70c-14-11-26-16-26-28 0-8 6-13 13-13 6 0 10 3 13 8 3-5 7-8 13-8 7 0 13 5 13 13 0 12-12 17-26 28z" fill="#ff4a6e"/>
+        <g fill="#fff6ee" stroke="#c9a99a" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M28 160c4-30 14-52 30-66 8-7 16-6 19 0 2 5 0 10-6 15l18-8c7-3 13 1 12 7l-2 10c-1 10-10 22-26 30l-8 12z"/>
+          <path d="M172 160c-4-30-14-52-30-66-8-7-16-6-19 0-2 5 0 10 6 15l-18-8c-7-3-13 1-12 7l2 10c1 10 10 22 26 30l8 12z"/>
+        </g>
+        <g fill="#ffb3c4" opacity=".7"><circle cx="60" cy="128" r="5"/><circle cx="140" cy="128" r="5"/></g>
+      </svg>
+    </div>
+    <div class="hint">Toca la tarjeta</div>
+  </div>
+</section>
+
+<style>
+#s3{gap:16px}
+.note{width:min(560px,92vw);background:var(--paper);color:var(--dark);border-radius:14px;padding:18px 22px;min-height:84px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px #ff4fa344}
+.note p{margin:0;font-size:clamp(26px,6.4vw,36px);line-height:1.15}
+.caret{display:inline-block;width:2px;height:.9em;background:var(--pink);margin-left:3px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.pair{width:min(560px,92vw);display:grid;grid-template-columns:1fr 1fr;background:#fff;padding:8px;gap:8px;border-radius:10px;box-shadow:0 0 30px #ff4fa333;transition:opacity .5s}
+.pair img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px;display:block}
+.dots{display:flex;gap:7px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#ffffff40}.dots i.on{background:var(--pink)}
+</style>
+<section class="scene" id="s3">
+  <div class="note"><p class="script"><span id="typed"></span><span class="caret"></span></p></div>
+  <div class="pair" id="pair"><img alt="" id="ph1"><img alt="" id="ph2"></div>
+  <div class="dots" id="dots"></div>
+  <button id="nextBtn">Siguiente</button>
+</section>
+
+<style>
+#heart{position:relative;width:min(560px,94vw);height:min(500px,84vw)}
+.ph{position:absolute;left:50%;top:50%;width:13%;aspect-ratio:1;margin:-6.5% 0 0 -6.5%;background:#fff;padding:3px;border-radius:6px;box-shadow:0 0 14px #ff4fa3aa,0 0 0 2px #ffd3e8;transform:scale(0);opacity:0;transition:transform 1s cubic-bezier(.3,1.4,.5,1),opacity .6s}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:4px;display:block}
+#s4 h2{font-size:clamp(34px,9vw,54px);line-height:1.05;margin:10px 0 4px;color:var(--soft);text-shadow:0 0 18px var(--pink)}
+#s4 p{margin:0 0 18px;color:#ffd3e8cc}
+#s4 .end{opacity:0;transition:opacity 1s}
+</style>
+<style>
+#heart{cursor:pointer}
+.tapme{margin:0 0 14px;color:#ffd3e8;font-weight:700;opacity:0;transition:opacity 1s}
+#gal{position:fixed;inset:0;z-index:20;background:#0b0910f2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#gal.on{display:flex}
+#track{width:min(620px,100%);display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:12px}
+#track::-webkit-scrollbar{display:none}
+#track figure{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;height:min(72vh,640px)}
+#track img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;border:4px solid #fff;box-shadow:0 0 30px #ff4fa366}
+.gnav{display:flex;gap:12px;align-items:center}
+.gnav span{min-width:64px;color:#ffd3e8cc}
+#gClose{position:absolute;top:12px;right:12px;width:46px;padding:0;background:#ff4fa344;box-shadow:none;font-size:22px}
+</style>
+<div id="gal" role="dialog" aria-label="Todas las fotos">
+  <button id="gClose" aria-label="Cerrar">×</button>
+  <div id="track"></div>
+  <div class="gnav"><button id="gPrev" aria-label="Foto anterior">‹</button><span id="gNum"></span><button id="gNext" aria-label="Foto siguiente">›</button></div>
+</div>
+<section class="scene" id="s4">
+  <div id="heart"></div>
+  <p class="tapme" id="tapme">Toca el corazón para ver todas las fotos</p>
+  <div class="end" id="heartEnd">
+    <h2 class="script">Cada foto, un recuerdo</h2>
+    <p>Y todavía nos faltan muchísimos más</p>
+    <button id="giftNext">Falta tu regalo</button>
+  </div>
+</section>
+
+<style>
+#s5{overflow-y:auto;justify-content:flex-start;padding-top:max(24px,6vh)}
+.ticket{width:min(440px,92vw);background:var(--paper);color:var(--dark);border-radius:18px;overflow:hidden;box-shadow:0 0 50px #ff4fa366;text-align:center;flex:none}
+.ticket img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.tbody{padding:20px 22px 24px;position:relative;border-top:3px dashed #e8c3cf}
+.tbody::before,.tbody::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.tbody::before{left:-13px}.tbody::after{right:-13px}
+.vale{font:700 13px Quicksand;color:#c2185b;letter-spacing:.02em;margin:0}
+.tbody h3{font-size:clamp(38px,10vw,50px);line-height:1.05;margin:6px 0 4px;color:#c2185b}
+.tbody p{margin:0 0 16px}
+.choose{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.choose button{background:#fff;color:#c2185b;box-shadow:inset 0 0 0 2px #ff4fa3}
+.choose button.sel{background:var(--pink);color:#fff}
+.flores{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:#c2185b;background:#ffe6ef;border-radius:999px;padding:6px 16px;width:fit-content;margin:4px auto 12px!important}.flores svg{width:26px;height:26px}
+.small{font-size:14px;color:#7b5a68;margin:14px 0 0}
+.sign{font-size:34px;margin:8px 0 0;color:#c2185b}
+#chosen{min-height:1.5em;font-weight:700;color:#c2185b;margin:12px 0 0}
+</style>
+<section class="scene" id="s5">
+  <div class="ticket fade">
+    <img src="f/cena.jpg" alt="Terraza con luces y vista a la ciudad de noche">
+    <div class="tbody">
+      <p class="vale">Vale por</p>
+      <h3 class="script">Una cena romántica<br>o un paseo</h3>
+      <p class="flores"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#ff4fa3"><circle cx="14" cy="11" r="6"/><circle cx="26" cy="11" r="6"/><circle cx="20" cy="6" r="6"/></g><circle cx="20" cy="11" r="3" fill="#ffcf5c"/><path d="M20 16v20M20 26l-7-5M20 24l7-6" stroke="#3a8a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>Incluye un ramo de flores</p>
+      <p>Tú eliges el plan, yo pongo todo lo demás.</p>
+      <div class="choose">
+        <button data-c="Cena romántica">Cena romántica</button>
+        <button data-c="Paseo juntos">Paseo juntos</button>
+      </div>
+      <p id="chosen" aria-live="polite"></p>
+      <p class="small">Válido cuando tú quieras. Guárdalo con una captura de pantalla.</p>
+      <p class="sign script">Con todo mi amor, Daniel</p>
+    </div>
+  </div>
+  <p style="margin:22px 0 10px;color:#ffd3e8cc;flex:none"><button id="again" style="background:transparent;box-shadow:inset 0 0 0 2px #ff4fa3">Ver todo otra vez</button></p>
+</section>
+
+<script>
+{
+// ---------- Editable content ----------
+const NAME = "NANCY";
+const COUNT = ["3","2","1","FELIZ","CUMPLE","AÑOS","NANCY","♥"];
+const MSGS = [
+  ["Feliz cumpleaños, mi amor", "p01","p03"],
+  ["Llegaste a mi vida y juro que desde ese día nunca saliste de mi cabeza", "p19","p20"],
+  ["Te anhelé día y noche", "p07","p12"],
+  ["Nunca vuelvas a dejar que esto que siento por ti muera o se apague", "p15","p16"],
+  ["Eres mi ilusión, y bendigo el día en que tu ser vino a este plano a llenar con tu luz mis días y los de quienes te rodean", "p08","p10"],
+  ["No sabes el mar de sentimientos que mi corazón ha guardado para ti", "p04","p05"],
+  ["Contigo aprendí que el amor bonito sí existe", "p13","p14"],
+  ["Tu sonrisa es mi lugar favorito, y tus abrazos son mi hogar", "p02","p09"],
+  ["Gracias por convertir los días comunes en los más especiales", "p11","p17"],
+  ["Si volviera a nacer, te buscaría otra vez solo para volver a elegirte", "p18","p06"],
+  ["Pido a Dios que donde quiera que vayas te proteja y me dé la fuerza para abrazar tu corazón como lo mereces", "p22","p21"],
+  ["Te adoro hoy, mañana y todos los días que me regale la vida. Feliz cumpleaños, mi Nancy", "p01","p15"]
+];
+const ALL = ["p01","p02","p03","p04","p05","p06","p07","p08","p09","p10","p11","p12","p13","p14","p15","p16","p17","p18","p19","p20","p21","p22"];
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll(".scene").forEach(s => s.classList.toggle("on", s.id === id)); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+ALL.concat(["cena"]).forEach(n => { const i = new Image(); i.src = "f/" + n + ".jpg"; });
+
+// ---------- Sky: stars + floating hearts ----------
+const sky = $("sky"), sc = sky.getContext("2d");
+let W = 0, H = 0, DPR = Math.min(devicePixelRatio || 1, 2), stars = [], hearts = [];
+function size() {
+  W = innerWidth; H = innerHeight;
+  [sky, rain].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.getContext("2d").setTransform(DPR, 0, 0, DPR, 0, 0); });
+  stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + .2, p: Math.random() * 6 }));
+  if (rainOn) initRain();
+}
+function heartPath(c, x, y, s) {
+  c.beginPath(); c.moveTo(x, y + s * .3);
+  c.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
+  c.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .75, x, y + s);
+  c.bezierCurveTo(x, y + s * .75, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
+  c.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); c.fill();
+}
+let skyOn = false, t0 = 0;
+function drawSky(t) {
+  sc.clearRect(0, 0, W, H);
+  for (const s of stars) { sc.globalAlpha = .35 + .65 * Math.abs(Math.sin(t / 900 + s.p)); sc.fillStyle = "#fff"; sc.fillRect(s.x, s.y, s.r * 2, s.r * 2); }
+  if (skyOn && !RM && Math.random() < .05) hearts.push({ x: Math.random() * W, y: H + 20, s: 8 + Math.random() * 12, v: .4 + Math.random() * .8, a: .8 });
+  for (const h of hearts) { h.y -= h.v; h.x += Math.sin(h.y / 40) * .3; h.a -= .0012; sc.globalAlpha = Math.max(h.a, 0); sc.fillStyle = "#ff4fa3"; heartPath(sc, h.x, h.y, h.s); }
+  hearts = hearts.filter(h => h.a > 0 && h.y > -30);
+  sc.globalAlpha = 1;
+}
+
+// ---------- Matrix rain with text made of letters ----------
+const rain = $("rain"), rc = rain.getContext("2d");
+const CH = "NANCYTEADORO0123456789♥ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+let rainOn = false, FS = 14, cols = 0, rows = 0, drops = [], mask = null;
+function initRain() {
+  FS = W < 500 ? 12 : 15; cols = Math.ceil(W / FS); rows = Math.ceil(H / FS);
+  drops = Array.from({ length: cols }, () => Math.random() * rows);
+  rc.fillStyle = "#0b0910"; rc.fillRect(0, 0, W, H);
+}
+function buildMask(word) {
+  const o = document.createElement("canvas"); o.width = cols; o.height = rows;
+  const c = o.getContext("2d"); c.fillStyle = "#fff";
+  if (word === "♥") { const s = Math.min(cols, rows) * .55; heartPath(c, cols / 2, rows / 2 - s * .5, s); }
+  else {
+    let f = Math.min(rows * .3, cols * 1.5 / Math.max(word.length, 1.6));
+    c.font = "900 " + f + "px Quicksand, Arial, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillText(word, cols / 2, rows / 2);
+  }
+  const d = c.getImageData(0, 0, cols, rows).data, m = [];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (d[(y * cols + x) * 4 + 3] > 110) m.push([x, y]);
+  mask = m;
+}
+let last = 0;
+function drawRain(t) {
+  if (t - last < 55) return; last = t;
+  rc.fillStyle = "rgba(11,9,16,.16)"; rc.fillRect(0, 0, W, H);
+  rc.font = "700 " + FS + "px monospace"; rc.textBaseline = "top";
+  for (let i = 0; i < cols; i++) {
+    const y = drops[i];
+    rc.fillStyle = Math.random() < .08 ? "#ffd3e8" : "#d6338a";
+    rc.fillText(CH[(Math.random() * CH.length) | 0], i * FS, y * FS);
+    drops[i] = y * FS > H && Math.random() > .9 ? 0 : y + 1;
+  }
+  if (mask) {
+    rc.shadowColor = "#ff4fa3"; rc.shadowBlur = 10; rc.fillStyle = "#ff8cc6";
+    for (const [x, y] of mask) rc.fillText(CH[(Math.random() * CH.length) | 0], x * FS, y * FS);
+    rc.shadowBlur = 0;
+  }
+}
+
+function loop(t) { drawSky(t); if (rainOn) drawRain(t); if (!RM) moveFlies(t); requestAnimationFrame(loop); }
+addEventListener("resize", size); size(); requestAnimationFrame(loop);
+
+// ---------- Butterflies ----------
+const COLS = ["#ff7ac0", "#c58cff", "#ffd3e8", "#ff4fa3", "#9fd4ff"];
+let flies = [];
+function wing(c) {
+  return "<svg viewBox='-50 -40 100 80'><g><g class='w'>" +
+    "<path d='M0 0C-10-40-48-38-40-8-36 6-14 6 0 0z' fill='" + c + "' opacity='.92'/>" +
+    "<path d='M0 0C-8 20-34 34-36 16-36 6-16 2 0 0z' fill='" + c + "' opacity='.75'/>" +
+    "<path d='M0 0C10-40 48-38 40-8 36 6 14 6 0 0z' fill='" + c + "' opacity='.92'/>" +
+    "<path d='M0 0C8 20 34 34 36 16 36 6 16 2 0 0z' fill='" + c + "' opacity='.75'/>" +
+    "<circle cx='-22' cy='-16' r='5' fill='#fff' opacity='.55'/><circle cx='22' cy='-16' r='5' fill='#fff' opacity='.55'/></g>" +
+    "<rect x='-2.5' y='-18' width='5' height='34' rx='2.5' fill='#3a2230'/>" +
+    "<path d='M0-18C-4-28-8-32-12-34M0-18C4-28 8-32 12-34' stroke='#3a2230' stroke-width='1.6' fill='none'/></g></svg>";
+}
+function addFlies(n) {
+  const box = $("flies");
+  for (let i = 0; i < n; i++) {
+    const c = COLS[i % COLS.length], el = document.createElement("div");
+    el.className = "bf"; el.style.setProperty("--s", (26 + Math.random() * 22) + "px"); el.style.setProperty("--c", c);
+    el.innerHTML = wing(c); el.querySelector(".w").style.animationDuration = (.22 + Math.random() * .2) + "s";
+    box.appendChild(el);
+    flies.push({ el, x: Math.random() * W, y: H + 40 + Math.random() * H * .5, a: -Math.PI / 2 + (Math.random() - .5), v: .7 + Math.random() * .8, p: Math.random() * 9 });
+  }
+}
+function moveFlies(t) {
+  for (const f of flies) {
+    f.a += Math.sin(t / 700 + f.p) * .035 + (Math.random() - .5) * .04;
+    f.x += Math.cos(f.a) * f.v; f.y += Math.sin(f.a) * f.v - .15;
+    if (f.x < -60) f.x = W + 50; if (f.x > W + 60) f.x = -50;
+    if (f.y < -60) { f.y = H + 50; f.x = Math.random() * W; }
+    if (f.y > H + 120) f.a = -Math.PI / 2;
+    f.el.style.transform = "translate(" + f.x.toFixed(1) + "px," + f.y.toFixed(1) + "px) rotate(" + (f.a + Math.PI / 2).toFixed(2) + "rad)";
+  }
+}
+
+// ---------- Flow ----------
+async function countdown() {
+  show(null); rain.style.display = "block"; rain.style.opacity = 1; rainOn = true; initRain();
+  await wait(1600);
+  for (const w of COUNT) { buildMask(w); await wait(w.length < 3 ? 1300 : 1500); }
+  await wait(500); mask = null;
+  rain.style.transition = "opacity 1.2s"; rain.style.opacity = 0; await wait(1200);
+  rainOn = false; rain.style.display = "none";
+}
+async function starsScene() {
+  skyOn = true; if (!flies.length && !RM) addFlies(W < 600 ? 7 : 11); show("s2"); $("cakeWrap").style.display = ""; $("cardWrap").style.display = "none";
+  $("card").classList.remove("open");
+  await wait(3800);
+  $("cakeWrap").style.display = "none"; $("cardWrap").style.display = "";
+}
+let mi = 0;
+function dots() { $("dots").innerHTML = MSGS.map((_, i) => "<i class='" + (i === mi ? "on" : "") + "'></i>").join(""); }
+let typing = 0;
+async function typeMsg() {
+  const id = ++typing, [txt, a, b] = MSGS[mi];
+  $("pair").style.opacity = 0; await wait(350);
+  $("ph1").src = "f/" + a + ".jpg"; $("ph2").src = "f/" + b + ".jpg"; $("pair").style.opacity = 1;
+  dots(); $("nextBtn").textContent = mi === MSGS.length - 1 ? "Ver más" : "Siguiente";
+  const el = $("typed"); el.textContent = ""; el.parentNode.style.fontSize = txt.length > 90 ? "clamp(21px,5vw,29px)" : txt.length > 45 ? "clamp(23px,5.7vw,32px)" : "";
+  for (const ch of txt) { if (id !== typing) return; el.textContent += ch; await wait(RM ? 0 : 42); }
+}
+async function openCard() {
+  $("card").classList.add("open"); await wait(900);
+  mi = 0; show("s3"); typeMsg();
+}
+async function photoHeart() {
+  show("s4"); const box = $("heart"); $("heartEnd").style.opacity = 0;
+  const N = 28;
+  $("tapme").style.opacity = 0;
+  box.innerHTML = Array.from({ length: N }, (_, i) => "<div class='ph' data-i='" + (i % ALL.length) + "'><img alt='' src='f/" + ALL[i % ALL.length] + ".jpg'></div>").join("");
+  const els = [...box.children];
+  await wait(80);
+  els.forEach((el, i) => {
+    const t = i / N * Math.PI * 2;
+    const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const r = (Math.random() - .5) * 16;
+    setTimeout(() => {
+      el.style.transform = "translate(" + (x / 16 * box.clientWidth * .42) + "px," + ((y - 2.5) / 14.5 * box.clientHeight * .42) + "px) rotate(" + r + "deg) scale(1)";
+      el.style.opacity = 1;
+    }, RM ? 0 : i * 140);
+  });
+  await wait(RM ? 100 : N * 140 + 1200);
+  $("heartEnd").style.opacity = 1; $("tapme").style.opacity = 1;
+}
+const song = $("song"); let started = false;
+function music() {
+  if (started) return; started = true;
+  song.volume = .85; song.play().then(() => { $("mute").style.display = "block"; }).catch(() => {});
+}
+$("mute").onclick = () => { song.muted = !song.muted; $("mute").textContent = song.muted ? "×" : "♪"; $("mute").setAttribute("aria-label", song.muted ? "Activar música" : "Silenciar música"); };
+async function run() { music(); await countdown(); await starsScene(); }
+
+$("startBtn").onclick = run;
+$("giftBtn").onclick = run;
+$("card").onclick = openCard;
+$("card").onkeydown = e => { if (e.key === "Enter" || e.key === " ") openCard(); };
+$("nextBtn").onclick = () => { if (mi < MSGS.length - 1) { mi++; typeMsg(); } else photoHeart(); };
+// ---------- Gallery ----------
+const track = $("track");
+track.innerHTML = ALL.map(n => "<figure><img loading='lazy' alt='Foto de Nancy y Daniel' src='f/" + n + ".jpg'></figure>").join("");
+const gi = () => Math.round(track.scrollLeft / track.clientWidth);
+const gNum = () => { $("gNum").textContent = (gi() + 1) + " / " + ALL.length; };
+const goG = i => { i = (i + ALL.length) % ALL.length; track.children[i].scrollIntoView({ behavior: RM ? "auto" : "smooth", inline: "center", block: "nearest" }); };
+function openGal(i) { $("gal").classList.add("on"); track.scrollLeft = i * track.clientWidth; gNum(); $("gClose").focus(); }
+const closeGal = () => $("gal").classList.remove("on");
+track.addEventListener("scroll", gNum);
+$("gPrev").onclick = () => goG(gi() - 1);
+$("gNext").onclick = () => goG(gi() + 1);
+$("gClose").onclick = closeGal;
+addEventListener("keydown", e => { if (!$("gal").classList.contains("on")) return; if (e.key === "ArrowLeft") goG(gi() - 1); if (e.key === "ArrowRight") goG(gi() + 1); if (e.key === "Escape") closeGal(); });
+$("heart").onclick = e => { const ph = e.target.closest(".ph"); openGal(ph ? +ph.dataset.i : 0); };
+$("giftNext").onclick = () => show("s5");
+document.querySelectorAll(".choose button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".choose button").forEach(x => x.classList.toggle("sel", x === b));
+  $("chosen").textContent = "Elegiste: " + b.dataset.c + " (con tu ramo de flores). ¡Trato hecho!";
+});
+$("again").onclick = () => { skyOn = false; hearts = []; run(); };
+}
+</script>
+</body>
+</html>

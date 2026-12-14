@@ -129,6 +129,7 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 #wheel .pt{animation:pin .8s ease both}@keyframes pin{from{opacity:0}}
 #wheel .glow{animation:pulse 2s infinite,pin 1s both;transform-box:fill-box;transform-origin:center}
 #chips button{padding:8px 13px;font-size:14px}
+#wheel .old{opacity:.6;transition:opacity .6s}#wheel .asp.old,#wheel .asp.in:not(:last-child){}#wheel .dim{opacity:.55;animation:none}
 #chips .fine{border-style:dashed;font-style:italic;color:#e8dcc8}
 #wheel .wig{animation:wig 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes wig{25%{transform:rotate(1.5deg)}75%{transform:rotate(-1.5deg)}}
 </style>
@@ -366,20 +367,28 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
     {c:'Luna tardía',x:1,k:'LETRA PEQUEÑA · CASI TRÍGONO',t:'Nací de madrugada y mi Luna<br>llegó tarde a nuestro trígono.<br>Menos mal que yo sí llegué a tiempo a ti.',p:[['lA','sB','#cbbcff','half']]}];
   $('#chips').innerHTML=A.map((x,i)=>`<button data-a="${i}"${x.x?' class="fine"':''}>${x.x?'✎ ':''}${x.c}</button>`).join('');
   const seen=new Set();
-  function draw(i){
-    const used=new Set(); A[i].p.forEach(([a,b])=>{used.add(a);used.add(b)});
-    let ph=''; const placed=[];
-    for(const k of used){const[lon,c,g,lab]=pts[k];const[x,y]=P(lon,rp);
-      const near=placed.some(l=>Math.abs(((l-lon+540)%360)-180)<10); placed.push(lon);
-      const[gx,gy]=P(lon,near?rp-72:rp-34);
-      ph+=`<g class="pt"><circle cx="${x}" cy="${y}" r="5" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/><text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}︎</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text></g>`}
-    $('#wp').innerHTML=ph;
-    $('#wl').innerHTML=A[i].p.map(([a,b,c,conj])=>{const[x1,y1]=P(pts[a][0],rp);let[x2,y2]=P(pts[b][0],rp);
-      if(conj==='dash') return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" stroke-dasharray="6 7" class="wig" style="filter:drop-shadow(0 0 4px ${c})"/>`;
+  const drawn=new Set();
+  function lineSvg([a,b,c,conj],cls){const[x1,y1]=P(pts[a][0],rp);let[x2,y2]=P(pts[b][0],rp);
+      if(conj==='dash') return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" stroke-dasharray="6 7" class="wig ${cls}" style="filter:drop-shadow(0 0 4px ${c})"/>`;
       if(conj==='half'){x2=x1+(x2-x1)*.55;y2=y1+(y2-y1)*.55}
-      return conj===1?`<circle class="glow" cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="30" fill="${c}" fill-opacity=".45" style="filter:blur(6px)"/>`
-        :`<line class="asp" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" pathLength="500" style="filter:drop-shadow(0 0 4px ${c})"/>`}).join('');
-    requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#wl .asp').forEach(l=>l.classList.add('in'))));
+      return conj===1?`<circle class="glow ${cls}" cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="30" fill="${c}" fill-opacity=".45" style="filter:blur(6px)"/>`
+        :`<line class="asp ${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" pathLength="500" style="filter:drop-shadow(0 0 4px ${c})"/>`}
+  function draw(i){
+    const fresh=!drawn.has(i); drawn.add(i);
+    const act=new Set(); A[i].p.forEach(([a,b])=>{act.add(a);act.add(b)});
+    const all=new Set(); [...drawn].forEach(j=>A[j].p.forEach(([a,b])=>{all.add(a);all.add(b)}));
+    let ph=''; const placed=[];
+    for(const k of all){const[lon,c,g,lab]=pts[k];const[x,y]=P(lon,rp);const on=act.has(k);
+      const near=on&&placed.some(l=>Math.abs(((l-lon+540)%360)-180)<10); if(on) placed.push(lon);
+      const[gx,gy]=P(lon,near?rp-72:rp-34);
+      ph+=`<g class="pt${on?'':' dim'}"><circle cx="${x}" cy="${y}" r="${on?5:3.5}" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/>`+
+        (on?`<text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}\uFE0E</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text>`:'')+`</g>`}
+    $('#wp').innerHTML=ph;
+    let lh='';
+    for(const j of drawn){ if(j===i) continue; lh+=A[j].p.map(q=>lineSvg(q,'in old')).join('') }
+    lh+=A[i].p.map(q=>lineSvg(q,fresh?'':'in')).join('');
+    $('#wl').innerHTML=lh;
+    if(fresh) requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#wl .asp:not(.in)').forEach(l=>l.classList.add('in'))));
   }
   $('#chips').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
     const i=+b.dataset.a; seen.add(i);

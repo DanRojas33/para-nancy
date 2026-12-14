@@ -109,7 +109,7 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 
 <!-- 2 wheel -->
 <style>
-#wheel{width:min(84vw,360px,44vh);aspect-ratio:1;margin:8px auto 4px;overflow:visible}
+#wheel{width:min(84vw,340px,40vh);aspect-ratio:1;margin:8px auto 4px;overflow:visible}
 #wheel text{font-family:"Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 #wheel .lab{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:13px}
 .asp{stroke-dasharray:500;stroke-dashoffset:500;transition:stroke-dashoffset 1.5s ease;stroke-width:2;stroke-linecap:round}
@@ -117,18 +117,17 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 #chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 #chips button{min-height:44px;padding:8px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.3);background:rgba(15,10,35,.5);font-size:15px;transition:.4s}
 #chips button.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(243,214,160,.3)}
-#cap{min-height:96px;margin-top:10px}
+#cap{min-height:110px;margin-top:8px}
 #cap .lead{margin:4px auto}
-#conj{transition:opacity 1s;opacity:0}
-#conj.in{opacity:1;animation:pulse 2s infinite;transform-box:fill-box;transform-origin:center}
+#wheel .pt{animation:pin .8s ease both}@keyframes pin{from{opacity:0}}
+#wheel .glow{animation:pulse 2s infinite,pin 1s both;transform-box:fill-box;transform-origin:center}
+#chips button{padding:8px 13px;font-size:14px}
 </style>
 <section class="scr" id="s2">
  <div class="tag">Lo que dicen los astros</div>
  <svg id="wheel" viewBox="0 0 400 400"></svg>
- <div id="chips">
-  <button data-a="0">Sextil</button><button data-a="1">Trígono</button><button data-a="2">Conjunción</button>
- </div>
- <div id="cap"><p class="hint">Toca cada aspecto para verlo en el cielo</p></div>
+ <div id="chips"></div>
+ <div id="cap"><p class="hint">Toca cada coincidencia para verla en el cielo</p></div>
  <button class="next" data-go style="margin-top:6px">Siguiente ✦</button>
 </section>
 
@@ -179,7 +178,7 @@ input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:4px
   <div class="cap sym">♑&#xFE0E;</div>
  </div>
  <p class="lead">Nacimos bajo el mismo cielo de época,<br>con el mismo deseo de cambiar el mundo.</p>
- <p class="lead fade" id="t4" style="color:var(--rose);font-size:clamp(19px,5vw,23px)">Saturno me dio raíces;<br>Júpiter te dio alas.</p>
+ <p class="lead fade" id="t4" style="color:var(--rose);font-size:clamp(19px,5vw,23px)">Mi Urano y tu Neptuno se tocan<br>en el mismo grado del cielo.<span style="display:block;margin-top:10px;color:var(--gold)">Saturno me dio raíces;<br>Júpiter te dio alas.</span></p>
  <button class="next" data-go>Siguiente ✦</button>
 </section>
 
@@ -332,36 +331,49 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
 {
   const W=$('#wheel'), C=200, R=180, G='♈♉♊♋♌♍♎♏♐♑♒♓'.split('');
   const P=(lon,r)=>{const a=lon*Math.PI/180;return[C-r*Math.cos(a),C+r*Math.sin(a)]};
-  const col={4:'#f3d6a0',8:'#f5a9c4',10:'#cbbcff'};
+  const col={0:'#f5a9c4',3:'#cbbcff',4:'#f3d6a0',7:'#cbbcff',8:'#f5a9c4',9:'#9fd6ff',10:'#cbbcff',1:'#f5a9c4'};
+  const ME='#cbbcff', YOU='#f5a9c4';
+  const pts={
+    sA:[317.6,ME,'☉','mi Sol'], vA:[3.3,ME,'♀','mi Venus'], mA:[99.1,ME,'♂','mi Marte'], saA:[320.5,ME,'♄','mi Saturno'],
+    nA:[258.5,ME,'☊','mi Nodo'], unA:[289.8,ME,'♅♆','mi Urano y Neptuno'],
+    sB:[262.5,YOU,'☉','tu Sol'], vB:[220.1,YOU,'♀','tu Venus'], jB:[241.1,YOU,'♃','tu Júpiter'], lB:[46.2,YOU,'☽','tu Luna'], nB:[222.7,YOU,'☊','tu Nodo']};
+  const rp=R-60;
   let h=`<defs><radialGradient id="wg"><stop offset="0" stop-color="#0a0520" stop-opacity=".55"/><stop offset="1" stop-color="#0a0520" stop-opacity=".25"/></radialGradient></defs>
   <circle cx="200" cy="200" r="${R}" fill="url(#wg)" stroke="#f3d6a0" stroke-opacity=".7"/>
   <circle cx="200" cy="200" r="${R-38}" fill="none" stroke="#f3d6a0" stroke-opacity=".5"/>
-  <circle cx="200" cy="200" r="70" fill="none" stroke="#f3d6a0" stroke-opacity=".2"/>`;
+  <circle cx="200" cy="200" r="58" fill="none" stroke="#f3d6a0" stroke-opacity=".2"/>`;
   for(let i=0;i<12;i++){const[a,b]=P(i*30,R-38),[c,d]=P(i*30,R);h+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#f3d6a0" stroke-opacity=".5"/>`;
-    const[x,y]=P(i*30+15,R-19);h+=`<text x="${x}" y="${y}" font-size="18" fill="${col[i]||'#fff'}" fill-opacity="${col[i]?1:.55}">${G[i]}︎</text>`}
-  const rp=R-64, pts={sA:[317.5,'#cbbcff','☉','mi Sol'],mo:[137.5,'#f3d6a0','☽','mi Luna'],sB:[261.5,'#f5a9c4','☉','tu Sol'],nd:[256,'#cbbcff','☊','mi Nodo Norte']};
-  const XY={}; for(const k in pts) XY[k]=P(pts[k][0], k==='nd'?rp-62:rp);
-  const L=(a,b,c,id)=>`<line class="asp" id="${id}" x1="${XY[a][0]}" y1="${XY[a][1]}" x2="${XY[b][0]}" y2="${XY[b][1]}" stroke="${c}" pathLength="500" style="filter:drop-shadow(0 0 4px ${c})"/>`;
-  h+=L('sA','sB','#f3d6a0','a0')+L('sB','mo','#f5a9c4','a1')+L('mo','sA','#cbbcff','a1b');
-  h+=`<circle id="conj" cx="${(XY.sB[0]+XY.nd[0])/2}" cy="${(XY.sB[1]+XY.nd[1])/2}" r="38" fill="#f5a9c4" fill-opacity=".35" style="filter:blur(6px)"/>`;
-  for(const k in pts){const[lon,c,g,lab]=pts[k],[x,y]=XY[k];
-    if(k!=='nd') h+=`<circle cx="${x}" cy="${y}" r="5" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/>`;
-    const[gx,gy]=k==='nd'?[x,y]:P(lon,rp-30);
-    h+=`<text x="${gx}" y="${gy}" font-size="20" fill="${c}">${g}︎</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text>`}
+    const[x,y]=P(i*30+15,R-19);h+=`<text x="${x}" y="${y}" font-size="18" fill="${col[i]||'#fff'}" fill-opacity="${col[i]?.95:.5}">${G[i]}︎</text>`}
+  h+='<g id="wl"></g><g id="wp"></g>';
   W.innerHTML=h;
-  const caps=[['SEXTIL · 60°','Nuestros Soles se miran en armonía:<br>mis ideas encienden tu entusiasmo.'],
-    ['TRÍGONO · 120°','Mi Luna llena en Leo abraza tu Sol:<br>un triángulo de aire y fuego.'],
-    ['CONJUNCIÓN','Tu Sol nació sobre mi Nodo Norte:<br>eras el rumbo de mi destino.']];
+  const A=[
+    {c:'Soles',k:'SEXTIL · 60°',t:'Nuestros Soles se miran en armonía:<br>mis ideas encienden tu entusiasmo.',p:[['sA','sB','#f3d6a0']]},
+    {c:'Marte y Venus',k:'MARTE Y VENUS · TRÍGONO',t:'Mi Marte y tu Venus se buscan en agua:<br>lo que yo hago, tú lo sientes.',p:[['mA','vB','#f5a9c4']]},
+    {c:'Venus y Júpiter',k:'VENUS Y JÚPITER · TRÍGONO',t:'Mi forma de amar enciende tu suerte:<br>dos fuegos que se hacen crecer.',p:[['vA','jB','#f3d6a0']]},
+    {c:'Saturno',k:'SATURNO Y SOL · SEXTIL',t:'Mi Saturno sostiene a tu Sol:<br>lo nuestro está hecho para durar.',p:[['saA','sB','#cbbcff']]},
+    {c:'Destino',k:'NODOS · DESTINO',t:'Tu Sol nació sobre mi Nodo Norte,<br>y tu Nodo mira a mi Marte:<br>tú eras mi rumbo, y yo el tuyo.',p:[['nA','sB','#f5a9c4',1],['nB','mA','#cbbcff']]},
+    {c:'Tu Luna',k:'TU LUNA · TRÍGONO',t:'Tu Luna en Tauro abraza mi cielo de Capricornio:<br>un lazo tranquilo, tierno y soñador.',p:[['unA','lB','#9fd6ff']]}];
+  $('#chips').innerHTML=A.map((x,i)=>`<button data-a="${i}">${x.c}</button>`).join('');
   const seen=new Set();
-  $$('#chips button').forEach(b=>b.addEventListener('click',()=>{
-    const a=+b.dataset.a; seen.add(a);
-    $$('#chips button').forEach(x=>x.classList.toggle('on',x===b));
-    if(a===0) $('#a0').classList.add('in');
-    if(a===1){ $('#a1').classList.add('in'); setTimeout(()=>$('#a1b').classList.add('in'),500) }
-    if(a===2) $('#conj').classList.add('in');
-    $('#cap').innerHTML=`<div class="tag" style="margin:0">${caps[a][0]}</div><p class="lead" style="max-width:none">${caps[a][1]}</p>`;
-    if(seen.size===3) unlock(2);
-  }));
+  function draw(i){
+    const used=new Set(); A[i].p.forEach(([a,b])=>{used.add(a);used.add(b)});
+    let ph=''; const placed=[];
+    for(const k of used){const[lon,c,g,lab]=pts[k];const[x,y]=P(lon,rp);
+      const near=placed.some(l=>Math.abs(((l-lon+540)%360)-180)<10); placed.push(lon);
+      const[gx,gy]=P(lon,near?rp-72:rp-34);
+      ph+=`<g class="pt"><circle cx="${x}" cy="${y}" r="5" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/><text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}︎</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text></g>`}
+    $('#wp').innerHTML=ph;
+    $('#wl').innerHTML=A[i].p.map(([a,b,c,conj])=>{const[x1,y1]=P(pts[a][0],rp),[x2,y2]=P(pts[b][0],rp);
+      return conj?`<circle class="glow" cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="30" fill="${c}" fill-opacity=".45" style="filter:blur(6px)"/>`
+        :`<line class="asp" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" pathLength="500" style="filter:drop-shadow(0 0 4px ${c})"/>`}).join('');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#wl .asp').forEach(l=>l.classList.add('in'))));
+  }
+  $('#chips').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
+    const i=+b.dataset.a; seen.add(i);
+    $$('#chips button').forEach(x=>x.classList.toggle('on',x===b)); draw(i);
+    $('#cap').innerHTML=`<div class="tag" style="margin:0">${A[i].k}</div><p class="lead" style="max-width:none">${A[i].t}</p>`;
+    if(seen.size>=A.length) unlock(2);
+  });
 }
 
 // 3
@@ -399,7 +411,7 @@ enter[4]=()=>setTimeout(()=>{$('#t4').classList.add('in');setTimeout(()=>unlock(
 
 // 6 carta
 {
-  const TXT='Los astros dicen que el aire aviva el fuego, que nuestros Soles se miran en armonía y que tu llegada estaba escrita en mi cielo.\n\nYo solo sé que contigo todo brilla un poco más.';
+  const TXT='Los astros dicen que el aire aviva el fuego, que nuestros Soles se miran en armonía, que mi Marte y tu Venus se buscan y que tu llegada estaba escrita en mi cielo.\n\nYo solo sé que contigo todo brilla un poco más.';
   let opened=false;
   $('#env').addEventListener('click',async e=>{
     if(opened) return; opened=true; sparkle(e.clientX,e.clientY,30);

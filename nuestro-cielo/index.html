@@ -122,6 +122,8 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 #wheel .pt{animation:pin .8s ease both}@keyframes pin{from{opacity:0}}
 #wheel .glow{animation:pulse 2s infinite,pin 1s both;transform-box:fill-box;transform-origin:center}
 #chips button{padding:8px 13px;font-size:14px}
+#chips .fine{border-style:dashed;font-style:italic;color:#e8dcc8}
+#wheel .wig{animation:wig 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes wig{25%{transform:rotate(1.5deg)}75%{transform:rotate(-1.5deg)}}
 </style>
 <section class="scr" id="s2">
  <div class="tag">Lo que dicen los astros</div>
@@ -336,7 +338,7 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
   const pts={
     sA:[317.6,ME,'☉','mi Sol'], vA:[3.3,ME,'♀','mi Venus'], mA:[99.1,ME,'♂','mi Marte'], saA:[320.5,ME,'♄','mi Saturno'],
     nA:[258.5,ME,'☊','mi Nodo'], unA:[289.8,ME,'♅♆','mi Urano y Neptuno'],
-    sB:[262.5,YOU,'☉','tu Sol'], vB:[220.1,YOU,'♀','tu Venus'], jB:[241.1,YOU,'♃','tu Júpiter'], lB:[46.2,YOU,'☽','tu Luna'], nB:[222.7,YOU,'☊','tu Nodo']};
+    sB:[262.5,YOU,'☉','tu Sol'], vB:[220.1,YOU,'♀','tu Venus'], jB:[241.1,YOU,'♃','tu Júpiter'], lB:[46.2,YOU,'☽','tu Luna'], nB:[222.7,YOU,'☊','tu Nodo'], lA:[128,ME,'☽','mi Luna']};
   const rp=R-60;
   let h=`<defs><radialGradient id="wg"><stop offset="0" stop-color="#0a0520" stop-opacity=".55"/><stop offset="1" stop-color="#0a0520" stop-opacity=".25"/></radialGradient></defs>
   <circle cx="200" cy="200" r="${R}" fill="url(#wg)" stroke="#f3d6a0" stroke-opacity=".7"/>
@@ -352,8 +354,10 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
     {c:'Venus y Júpiter',k:'VENUS Y JÚPITER · TRÍGONO',t:'Mi forma de amar enciende tu suerte:<br>dos fuegos que se hacen crecer.',p:[['vA','jB','#f3d6a0']]},
     {c:'Saturno',k:'SATURNO Y SOL · SEXTIL',t:'Mi Saturno sostiene a tu Sol:<br>lo nuestro está hecho para durar.',p:[['saA','sB','#cbbcff']]},
     {c:'Destino',k:'NODOS · DESTINO',t:'Tu Sol nació sobre mi Nodo Norte,<br>y tu Nodo mira a mi Marte:<br>tú eras mi rumbo, y yo el tuyo.',p:[['nA','sB','#f5a9c4',1],['nB','mA','#cbbcff']]},
-    {c:'Tu Luna',k:'TU LUNA · TRÍGONO',t:'Tu Luna en Tauro abraza mi cielo de Capricornio:<br>un lazo tranquilo, tierno y soñador.',p:[['unA','lB','#9fd6ff']]}];
-  $('#chips').innerHTML=A.map((x,i)=>`<button data-a="${i}">${x.c}</button>`).join('');
+    {c:'Tu Luna',k:'TU LUNA · TRÍGONO',t:'Tu Luna en Tauro abraza mi cielo de Capricornio:<br>un lazo tranquilo, tierno y soñador.',p:[['unA','lB','#9fd6ff']]},
+    {c:'Lunas tercas',x:1,k:'LETRA PEQUEÑA · CUADRATURA',t:'Tu Luna en Tauro y la mía en Leo:<br>las dos fijas, las dos tercas.<br>Ninguno cede… hasta que llega el abrazo.',p:[['lA','lB','#f3d6a0','dash']]},
+    {c:'Luna tardía',x:1,k:'LETRA PEQUEÑA · CASI TRÍGONO',t:'Nací de madrugada y mi Luna<br>llegó tarde a nuestro trígono.<br>Menos mal que yo sí llegué a tiempo a ti.',p:[['lA','sB','#cbbcff','half']]}];
+  $('#chips').innerHTML=A.map((x,i)=>`<button data-a="${i}"${x.x?' class="fine"':''}>${x.x?'✎ ':''}${x.c}</button>`).join('');
   const seen=new Set();
   function draw(i){
     const used=new Set(); A[i].p.forEach(([a,b])=>{used.add(a);used.add(b)});
@@ -363,8 +367,10 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
       const[gx,gy]=P(lon,near?rp-72:rp-34);
       ph+=`<g class="pt"><circle cx="${x}" cy="${y}" r="5" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/><text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}︎</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text></g>`}
     $('#wp').innerHTML=ph;
-    $('#wl').innerHTML=A[i].p.map(([a,b,c,conj])=>{const[x1,y1]=P(pts[a][0],rp),[x2,y2]=P(pts[b][0],rp);
-      return conj?`<circle class="glow" cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="30" fill="${c}" fill-opacity=".45" style="filter:blur(6px)"/>`
+    $('#wl').innerHTML=A[i].p.map(([a,b,c,conj])=>{const[x1,y1]=P(pts[a][0],rp);let[x2,y2]=P(pts[b][0],rp);
+      if(conj==='dash') return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" stroke-dasharray="6 7" class="wig" style="filter:drop-shadow(0 0 4px ${c})"/>`;
+      if(conj==='half'){x2=x1+(x2-x1)*.55;y2=y1+(y2-y1)*.55}
+      return conj===1?`<circle class="glow" cx="${(x1+x2)/2}" cy="${(y1+y2)/2}" r="30" fill="${c}" fill-opacity=".45" style="filter:blur(6px)"/>`
         :`<line class="asp" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" pathLength="500" style="filter:drop-shadow(0 0 4px ${c})"/>`}).join('');
     requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#wl .asp').forEach(l=>l.classList.add('in'))));
   }
@@ -372,7 +378,7 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
     const i=+b.dataset.a; seen.add(i);
     $$('#chips button').forEach(x=>x.classList.toggle('on',x===b)); draw(i);
     $('#cap').innerHTML=`<div class="tag" style="margin:0">${A[i].k}</div><p class="lead" style="max-width:none">${A[i].t}</p>`;
-    if(seen.size>=A.length) unlock(2);
+    if([0,1,2,3,4,5].every(k=>seen.has(k))) unlock(2);
   });
 }
 

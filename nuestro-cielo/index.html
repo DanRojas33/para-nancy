@@ -117,6 +117,7 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 <!-- 2 wheel -->
 <style>
 #wheel{width:min(84vw,340px,40vh);aspect-ratio:1;margin:8px auto 4px;overflow:visible}
+#wheel{touch-action:none;cursor:grab}#wheel:active{cursor:grabbing}
 #wheel text{font-family:"Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
 #wheel .lab{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:13px}
 .asp{stroke-dasharray:500;stroke-dashoffset:500;transition:stroke-dashoffset 1.5s ease;stroke-width:2;stroke-linecap:round}
@@ -135,9 +136,9 @@ h1{font-size:clamp(34px,9vw,50px)}h2{font-size:clamp(28px,7.5vw,40px)}
 </style>
 <section class="scr" id="s2">
  <div class="tag">Lo que dicen los astros</div>
- <svg id="wheel" viewBox="0 0 400 400"></svg>
+ <svg id="wheel" class="noswipe" viewBox="0 0 400 400" aria-label="Rueda del zodiaco: arrástrala para girarla"></svg>
  <div id="chips"></div>
- <div id="cap"><p class="hint">Toca cada coincidencia para verla en el cielo</p></div>
+ <div id="cap"><p class="hint">Gira la rueda con el dedo y toca cada coincidencia para verla en el cielo</p></div>
  <button class="next" data-go style="margin-top:6px">Siguiente ✦</button>
 </section>
 
@@ -351,11 +352,25 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
   let h=`<defs><radialGradient id="wg"><stop offset="0" stop-color="#0a0520" stop-opacity=".55"/><stop offset="1" stop-color="#0a0520" stop-opacity=".25"/></radialGradient></defs>
   <circle cx="200" cy="200" r="${R}" fill="url(#wg)" stroke="#f3d6a0" stroke-opacity=".7"/>
   <circle cx="200" cy="200" r="${R-38}" fill="none" stroke="#f3d6a0" stroke-opacity=".5"/>
-  <circle cx="200" cy="200" r="58" fill="none" stroke="#f3d6a0" stroke-opacity=".2"/>`;
+  <circle cx="200" cy="200" r="58" fill="none" stroke="#f3d6a0" stroke-opacity=".2"/><g id="rot">`;
   for(let i=0;i<12;i++){const[a,b]=P(i*30,R-38),[c,d]=P(i*30,R);h+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#f3d6a0" stroke-opacity=".5"/>`;
-    const[x,y]=P(i*30+15,R-19);h+=`<text x="${x}" y="${y}" font-size="18" fill="${col[i]||'#fff'}" fill-opacity="${col[i]?.95:.5}">${G[i]}︎</text>`}
-  h+='<g id="wl"></g><g id="wp"></g>';
+    const[x,y]=P(i*30+15,R-19);h+=`<g class="up" data-x="${x}" data-y="${y}"><text x="${x}" y="${y}" font-size="18" fill="${col[i]||'#fff'}" fill-opacity="${col[i]?.95:.5}">${G[i]}︎</text></g>`}
+  h+='<g id="wl"></g><g id="wp"></g></g>';
   W.innerHTML=h;
+  // --- giro: arrastra para girar la rueda; puntos y líneas viajan con sus signos ---
+  const rot=$('#rot'); let ang=0, vel=0, drag=false, last=0, lastT=0, idle=0;
+  const still2=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function setRot(a){ rot.setAttribute('transform',`rotate(${a} 200 200)`);
+    W.querySelectorAll('.up').forEach(u=>u.setAttribute('transform',`rotate(${-a} ${u.dataset.x} ${u.dataset.y})`)) }
+  const angAt=e=>{const r=W.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+  W.addEventListener('pointerdown',e=>{drag=true;vel=0;last=angAt(e);lastT=performance.now();W.setPointerCapture(e.pointerId)});
+  W.addEventListener('pointermove',e=>{ if(!drag) return; const a=angAt(e), now=performance.now();
+    let d=a-last; if(d>180)d-=360; if(d<-180)d+=360; ang+=d; vel=d/Math.max(8,now-lastT)*16; last=a; lastT=now; setRot(ang) });
+  const up=()=>{drag=false;idle=performance.now()};
+  W.addEventListener('pointerup',up); W.addEventListener('pointercancel',up);
+  (function spin(){ if(!drag){ if(Math.abs(vel)>.02){ang+=vel;vel*=.95;setRot(ang)}
+      else if(!still2 && performance.now()-idle>2500 && cur===2){ang+=.06;setRot(ang)} }
+    requestAnimationFrame(spin) })();
   const A=[
     {c:'Soles',k:'SEXTIL · 60°',t:'Nuestros Soles se miran en armonía:<br>mis ideas encienden tu entusiasmo.',p:[['sA','sB','#f3d6a0']]},
     {c:'Marte y Venus',k:'MARTE Y VENUS · TRÍGONO',t:'Mi Marte y tu Venus se buscan en agua:<br>lo que yo hago, tú lo sientes.',p:[['mA','vB','#f5a9c4']]},
@@ -382,8 +397,8 @@ $('#stB').addEventListener('click',()=>{gotB=true;$('#stB').classList.add('done'
       const near=on&&placed.some(l=>Math.abs(((l-lon+540)%360)-180)<10); if(on) placed.push(lon);
       const[gx,gy]=P(lon,near?rp-72:rp-34);
       ph+=`<g class="pt${on?'':' dim'}"><circle cx="${x}" cy="${y}" r="${on?5:3.5}" fill="#fff" style="filter:drop-shadow(0 0 6px ${c})"/>`+
-        (on?`<text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}\uFE0E</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text>`:'')+`</g>`}
-    $('#wp').innerHTML=ph;
+        (on?`<g class="up" data-x="${gx}" data-y="${gy}"><text x="${gx}" y="${gy}" font-size="19" fill="${c}">${g}\uFE0E</text><text class="lab" x="${gx}" y="${gy+19}" fill="${c}">${lab}</text></g>`:'')+`</g>`}
+    $('#wp').innerHTML=ph; setRot(ang);
     let lh='';
     for(const j of drawn){ if(j===i) continue; lh+=A[j].p.map(q=>lineSvg(q,'in old')).join('') }
     lh+=A[i].p.map(q=>lineSvg(q,fresh?'':'in')).join('');
